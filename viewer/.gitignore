@@ -1,0 +1,5 @@
+# made by the build scripts; results/ and cache/ are ignored by the repository's own .gitignore
+site/data/
+site/clips/
+node_modules/
+package-lock.json
