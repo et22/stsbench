@@ -7,7 +7,7 @@ side) and, for the longer clips, H.264.
 If encoding/logs/dorsal_stream_simple3d5_64_none_test.npy exists (written by encoding/test.py),
 the neuron list is sorted by test R^2; otherwise by reliability.
 
-Run: python build_site.py
+Run: python3 build_site.py
 """
 
 import csv

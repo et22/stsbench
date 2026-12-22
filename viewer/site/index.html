@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studying Dorsal Stream Neurons In Silico</title>
-<meta name="description" content="What visual features drive a neuron in the superior temporal sulcus? STSBench’s 3D CNN encoding model (dorsal_stream_simple3d5) predictions across ~8,000 five-frame natural video clips, 46 longer clips, and classic motion stimuli.">
+<meta name="description" content="What visual features drive a neuron in the superior temporal sulcus? STSBench’s 3D CNN encoding model (dorsal_stream_simple3d5) predictions for natural video clips and classic motion stimuli.">
 <link rel="preload" href="fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:,">
@@ -16,7 +16,7 @@
   <header class="pt-12 sm:pt-16">
     <h1 class="max-w-[24ch] text-[1.875rem] leading-[1.1] font-bold sm:text-4xl lg:text-5xl lg:leading-[1.04]">Studying Dorsal Stream Neurons In Silico</h1>
     <p class="mt-4 max-w-[68ch] text-[1.0625rem] leading-[1.7] text-ink-2">
-      What visual features drive a neuron in the superior temporal sulcus? We ran STSBench’s 3D CNN encoding model (dorsal_stream_simple3d5) across ~8,000 five-frame natural video clips, 46 longer clips, and classic motion stimuli—gratings, plaids, random dots, and drifting objects—to predict each neuron’s feature selectivity. Everything shown is a model prediction, not a direct recording.
+      What visual features drive a neuron in the superior temporal sulcus? We ran STSBench’s 3D CNN encoding model (dorsal_stream_simple3d5) on natural video clips and on classic motion stimuli (gratings, plaids, random dots and drifting objects) to predict each neuron’s feature selectivity. Everything shown is a model prediction, not a direct recording.
     </p>
   </header>
 
@@ -49,6 +49,8 @@
 
   <!-- Five-frame clips -->
   <section id="panel-five" role="tabpanel" aria-labelledby="tab-five" class="mt-8">
+    <p data-flat="show" class="mt-6 text-ink-2" hidden>This neuron's prediction is flat, so its clips cannot be ranked.</p>
+    <div data-flat="hide">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="seg inline-flex gap-1 rounded-xl bg-tray p-1 shadow-tray" role="group" aria-label="Playback speed">
         <button type="button" data-speed="24" aria-pressed="false" class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium hover:bg-hover"><span class="icon-[hugeicons--rabbit] size-4" aria-hidden="true"></span>24 fps, as shown</button>
@@ -68,18 +70,22 @@
     <div class="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-8">
       <section aria-labelledby="h-most">
         <h2 id="h-most" class="text-2xl font-bold">Highest predicted response</h2>
+        <p class="mt-1 text-sm text-ink-2">The ten highest, at most one clip per video</p>
         <ol id="most" class="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-5 lg:grid-cols-5"></ol>
       </section>
       <section aria-labelledby="h-least">
         <h2 id="h-least" class="text-2xl font-bold">Lowest predicted response</h2>
+        <p class="mt-1 text-sm text-ink-2">The ten lowest, at most one clip per video</p>
         <ol id="least" class="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-5 lg:grid-cols-5"></ol>
       </section>
+    </div>
     </div>
   </section>
 
   <!-- Whole clips -->
   <section id="panel-time" role="tabpanel" aria-labelledby="tab-time" class="mt-8" hidden>
-    <div class="grid gap-10 lg:grid-cols-2 lg:gap-8">
+    <p data-flat="show" class="mt-6 text-ink-2" hidden>This neuron's prediction is flat, so its clips cannot be ranked.</p>
+    <div data-flat="hide" class="grid gap-10 lg:grid-cols-2 lg:gap-8">
       <section aria-labelledby="h-tmost">
         <h2 id="h-tmost" class="text-2xl font-bold">Highest clip average</h2>
         <ol id="tmost" class="mt-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3"></ol>
@@ -103,6 +109,7 @@
     <div class="mt-6 grid gap-4 sm:grid-cols-2">
       <figure class="rounded-[18px] bg-sheet p-4 shadow-sheet">
         <figcaption class="text-[0.9375rem] font-semibold">Direction</figcaption>
+        <div id="l-dir" class="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm" aria-label="Legend"></div>
         <div id="c-dir" class="mt-2"></div>
       </figure>
       <div class="flex items-center justify-around rounded-[18px] bg-sheet p-4 shadow-sheet gap-6">
@@ -118,7 +125,7 @@
     </div>
 
     <!-- Speed, SF, Contrast -->
-    <div class="mt-4 grid gap-4 sm:grid-cols-3">
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <figure class="rounded-[18px] bg-sheet p-4 shadow-sheet">
         <figcaption class="text-[0.9375rem] font-semibold">Speed</figcaption>
         <div id="c-speed" class="mt-2"></div>
@@ -129,6 +136,7 @@
       </figure>
       <figure class="rounded-[18px] bg-sheet p-4 shadow-sheet">
         <figcaption class="text-[0.9375rem] font-semibold">Contrast (gratings)</figcaption>
+        <div id="l-con" class="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm" aria-label="Legend"></div>
         <div id="c-con" class="mt-2"></div>
       </figure>
     </div>
@@ -149,12 +157,13 @@
       </figure>
       <figure class="rounded-[18px] bg-sheet p-4 shadow-sheet">
         <figcaption class="text-[0.9375rem] font-semibold">Plaid contrast response</figcaption>
+        <div id="l-pcon" class="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm" aria-label="Legend"></div>
         <div id="c-pcon" class="mt-2"></div>
       </figure>
     </div>
 
     <!-- Squares, Images, Still gratings -->
-    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
       <figure class="rounded-[18px] bg-sheet p-4 shadow-sheet">
         <figcaption class="text-[0.9375rem] font-semibold">Drifting square</figcaption>
         <div id="c-sq" class="mt-2"></div>
@@ -166,6 +175,7 @@
       </figure>
       <figure class="rounded-[18px] bg-sheet p-4 shadow-sheet">
         <figcaption class="text-[0.9375rem] font-semibold">Still gratings orientation</figcaption>
+        <div id="l-ori" class="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm" aria-label="Legend"></div>
         <div id="c-ori" class="mt-2"></div>
       </figure>
       <figure class="rounded-[18px] bg-sheet p-4 shadow-sheet">

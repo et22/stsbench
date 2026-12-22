@@ -1,7 +1,7 @@
 """Predictions of every neuron over the 46 longer clips, one window every 3 frames (about 1 min).
 
 Writes results/clips.npz: for each clip a (windows, neurons) array.
-Run: python run_clips.py
+Run: python3 run_clips.py
 """
 
 import csv

@@ -8,7 +8,7 @@ cosine schedule, 200 steps; gradient blurred with a 1-pixel Gaussian; random shi
 pixels at each step. Two random starts, the better one is kept.
 
 Resumable: each batch of 64 neurons is saved in cache/mei/. Writes results/mei.npz.
-Run: python run_mei.py   (after run_natural.py; optional, the page works without it)
+Run: python3 run_mei.py   (after run_natural.py; optional, the page works without it)
 """
 
 import csv

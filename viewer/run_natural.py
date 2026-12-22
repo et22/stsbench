@@ -1,4 +1,4 @@
-"""Predictions and motion of the five-frame natural clips (about 1 min).
+"""Predictions and motion of the five-frame natural clips (about 2 min for 2,000 videos).
 
 For every window: the prediction of every neuron, and its optical flow on the model's 8 x 8 readout
 grid. For every neuron: the motion direction its predictions favour in natural clips, the vector
@@ -6,7 +6,7 @@ sum over windows of (prediction - mean prediction) times the unit direction of t
 weighted by the neuron's own readout map. Windows slower than 0.5 deg/s add nothing.
 
 Writes results/natural.npz.
-Run: python run_natural.py   (after fetch_clips.py and run_tuning.py)
+Run: python3 run_natural.py   (after fetch_clips.py and run_tuning.py)
 """
 
 import csv

@@ -1,4 +1,4 @@
-"""Tuning of every neuron for parametric stimuli (about 10 min on a laptop CPU).
+"""Tuning of every neuron for parametric stimuli (about 6 min on a laptop CPU).
 
 Drifting gratings: 16 directions x 5 spatial frequencies x 6 speeds x 6 contrasts, 8 phases each.
 Random dots: 16 directions x 6 speeds, 16 layouts each.
@@ -13,7 +13,7 @@ Gratings and plaid components above 10 Hz are left out (NaN): at 24 fps they com
 aliasing into the opposite direction.
 
 Writes results/tuning.npz, and the 8 stills to site/data/images/.
-Run: python run_tuning.py   (after fetch_clips.py)
+Run: python3 run_tuning.py   (after fetch_clips.py)
 """
 
 import time

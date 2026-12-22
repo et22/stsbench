@@ -2,8 +2,8 @@
 
 A web page that shows what the pretrained 3D CNN-5 encoding model (`dorsal_stream_simple3d5`) predicts for each of the 2,244 neurons:
 
-- **Five-frame clips**: the ten natural clips with the highest and the ten with the lowest predicted response, out of about 8,000 clips from 2,000 videos, and a histogram of all of them.
-- **Whole clips over time**: the prediction along 46 longer clips.
+- **Five-frame clips**: the ten highest and ten lowest predicted responses to natural clips, at most one clip per video, and a histogram of all of them (about 8,000 clips from 2,000 videos).
+- **Whole clips over time**: the prediction along longer clips, for the ten highest and ten lowest clip averages out of 46.
 - **Tuning curves**: drifting gratings, plaids, random dots, a drifting square, drifting images and still gratings, with the pattern/component classification.
 - **Optimal clip**: the five-frame clip found by gradient ascent.
 
@@ -11,7 +11,7 @@ Everything on the page is a model prediction, not a recording. [This write-up](h
 
 ## Open it
 
-The page's data is not in git (145 MB: `site/data/` and `site/clips/`). Unpack `stsbench_viewer_data.zip` from the repository's [releases](https://github.com/et22/stsbench/releases) into `viewer/site/`, or build it as described below. Then, from the root of the repository:
+The page's data (`site/data/` and `site/clips/`, 145 MB) is not in git. Build it as described below. If the repository has a [release](https://github.com/et22/stsbench/releases) with `stsbench_viewer_data.zip`, you can unpack that into `viewer/site/` instead. Then, from the root of the repository:
 
 ```
 python3 -m http.server 8000 --bind 127.0.0.1 --directory viewer/site
@@ -29,20 +29,20 @@ cd viewer
 sh build.sh --videos 100
 ```
 
-This is the quick version, with 100 videos instead of 2,000 and without the optimal clips. It takes about 14 minutes on a laptop, half of it downloads. `sh build.sh --all` makes the full page. All steps run on a CPU and can be run one by one:
+This is the quick version, with 100 videos instead of 2,000 and without the optimal clips. It takes about 15 minutes on a laptop, half of it downloads. `sh build.sh --all` makes the full page in about 3 hours, half of it downloads. All steps run on a CPU and can be run one by one:
 
 | Step | Makes | Time |
 |---|---|---|
 | `fetch_clips.py` | the natural clips, from the list in `clips.csv` | 3 min, and 4 min per 100 videos |
 | `run_clips.py` | predictions along the 46 longer clips | 1 min |
-| `run_tuning.py` | responses to 48,864 parametric stimuli, tuning statistics | 5 min |
-| `run_natural.py` | predictions and optical flow of the five-frame clips | 1 min |
+| `run_tuning.py` | responses to 48,864 parametric stimuli, tuning statistics | 6 min |
+| `run_natural.py` | predictions and optical flow of the five-frame clips | 2 min |
 | `run_mei.py` | optimal clips; can be stopped and resumed | 80 min |
-| `build_site.py` | `site/data/` and `site/clips/` | 2 min |
+| `build_site.py` | `site/data/` and `site/clips/` | 3 min |
 
 If `encoding/logs/dorsal_stream_simple3d5_64_none_test.npy` exists (`encoding/test.py` writes it), the neurons are sorted by test $R^2$, otherwise by reliability.
 
-`python -m pytest` checks the stimuli and the statistics, and recomputes what the page shows for three neurons. After changing classes in `site/index.html` or `site/app.js`, rebuild `site/style.css` with `npm install && npm run css`.
+`python3 -m pytest` checks the stimuli and the statistics, and recomputes what the page shows for three neurons. After changing classes in `site/index.html` or `site/app.js`, rebuild `site/style.css` with `npm install && npm run css`.
 
 ## Method
 

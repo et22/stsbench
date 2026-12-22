@@ -185,7 +185,7 @@
     var step = (hi - lo) / BINS || 1, bins = [];
     for (i = 0; i < BINS; i++) bins.push([]);
     for (i = 0; i < M; i++) bins[Math.min(BINS - 1, Math.floor((s[i] / 1000 - lo) / step))].push(i);
-    var host = document.getElementById("hist"), Wd = Math.max(300, host.clientWidth || 720), Ht = 190, L = 44, R = 10, T = 10, B = 34, pw = Wd - L - R, ph = Ht - T - B;
+    var host = document.getElementById("hist"), Wd = Math.max(300, host.clientWidth || 720), Ht = 190, L = 44, R = 20, T = 10, B = 34, pw = Wd - L - R, ph = Ht - T - B;
     var maxc = Math.max.apply(null, bins.map(function (b) { return b.length; }));
     var svg = sv("svg", { viewBox: "0 0 " + Wd + " " + Ht, "class": "chart w-full", role: "group", "aria-label": "Histogram of predicted responses to " + M + " clips" });
     var y = function (c) { return T + ph - c / maxc * ph; }, x = function (v) { return L + (v - lo) / (hi - lo) * pw; };
@@ -194,7 +194,7 @@
       sv("line", { "class": f ? "grid" : "axis", x1: L, x2: Wd - R, y1: yy, y2: yy }, svg);
       sv("text", { x: L - 6, y: yy + 4, "text-anchor": "end", text: c }, svg);
     });
-    var ticks = niceTicks(lo, hi, 6);
+    var ticks = niceTicks(lo, hi, Wd < 500 ? 3 : 6);
     ticks.forEach(function (t) { sv("text", { x: x(t), y: Ht - B + 16, "text-anchor": "middle", text: fmt(t, 1) }, svg); });
     sv("text", { x: L + pw / 2, y: Ht - 2, "text-anchor": "middle", text: "Predicted response (z)" }, svg);
     if (lo < 0 && hi > 0) sv("line", { "class": "base", x1: x(0), x2: x(0), y1: T, y2: T + ph }, svg);
@@ -225,7 +225,7 @@
       });
     });
     host.textContent = ""; host.appendChild(svg);
-    document.getElementById("hist-sub").textContent = M.toLocaleString("en-US") + " five-frame clips from " + S.videos.length.toLocaleString("en-US") +
+    document.getElementById("hist-sub").textContent = M.toLocaleString("en-US") + " five-frame clips from " + new Set(S.W.v).size.toLocaleString("en-US") +
       " videos, in " + BINS + " bins. Point at or tab to a bar to see up to eight clips from it.";
     var top = bins.length - 1; while (top > 0 && !bins[top].length) top--;
     var mid = Math.floor(BINS / 2); while (mid < BINS - 1 && !bins[mid].length) mid++;
@@ -348,8 +348,17 @@
     for (var k = 0; k < nc; k++) { pc.push(v(G + k)); nc2.push(v(G + nc + k)); }
     return { g: g, dots: dots, best: best, bestDots: bd, pc: pc, nc: nc2, blank: v(G + 2 * nc + nd * nv), nd: nd, nf: nf, nv: nv };
   }
+  /* Line samples with their names, above a chart: items are [line class, text]. */
+  function legend(host, items) {
+    host.textContent = "";
+    items.forEach(function (it) {
+      var s = sv("svg", { "class": "chart", width: 20, height: 4, "aria-hidden": "true" });
+      sv("line", { "class": it[0], x1: 0, x2: 20, y1: 2, y2: 2 }, s);
+      host.appendChild(el("span", { cls: "flex items-center gap-2" }, [s, it[1]]));
+    });
+  }
   function lineChart(host, o) {
-    var Wd = Math.max(300, Math.min(o.w || 640, host.clientWidth || 640)), Ht = 210, L = 44, R = 14, T = 12, B = 40, pw = Wd - L - R, ph = Ht - T - B;
+    var Wd = Math.max(300, Math.min(o.w || 640, host.clientWidth || 640)), Ht = 210, L = 44, R = 20, T = 12, B = 40, pw = Wd - L - R, ph = Ht - T - B;
     var all = [o.base];
     o.series.forEach(function (s) { s.ys.forEach(function (v) { if (!isNaN(v)) all.push(v); }); });
     var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), padv = (hi - lo) * 0.08 || 0.5;
@@ -372,8 +381,6 @@
       if (pts.length) segs.push(pts);
       segs.forEach(function (p) { sv("polyline", { "class": s.cls, points: p.join(" ") }, svg); });
       if (!s.nopts) s.ys.forEach(function (v, i) { if (!isNaN(v)) sv(s.sq ? "rect" : "circle", s.sq ? { "class": s.pcls, x: x(i) - 4, y: y(v) - 4, width: 8, height: 8, rx: 1.5 } : { "class": s.pcls, cx: x(i), cy: y(v), r: 4 }, svg); });
-      var li = -1; for (var i = s.ys.length - 1; i >= 0; i--) if (!isNaN(s.ys[i])) { li = i; break; }
-      if (o.direct && li >= 0) sv("text", { x: x(li) - 6, y: y(s.ys[li]) - 9, "text-anchor": "end", text: s.name, style: "fill:var(--ink-2)" }, svg);
     });
     var hair = sv("line", { "class": "hair", x1: 0, x2: 0, y1: T, y2: T + ph, visibility: "hidden" }, svg);
     var hit = sv("rect", { "class": "hit", x: L - 10, y: 0, width: pw + 20, height: Ht }, svg);
@@ -481,15 +488,17 @@
       var dirs = T.dirs.concat([360]), di = function (i) { return i % d.nd; };
       var gd = dirs.map(function (_, i) { return d.g(di(i), b[1], b[2]); }), dd = dirs.map(function (_, i) { return d.dots(di(i), bd[1]); });
       var sG = { cls: "s-grat", pcls: "p-grat", key: "key-grat", sq: true }, sD = { cls: "s-dots", pcls: "p-dots", key: "key-dots" };
-      lineChart(document.getElementById("c-dir"), { label: "Direction tuning", xs: dirs.map(function (x) { return x + "°"; }), every: 2, xTitle: "Direction of motion (0° right, 90° up, 180° left)", base: d.blank, direct: true, w: 420,
+      lineChart(document.getElementById("c-dir"), { label: "Direction tuning", xs: dirs.map(function (x) { return x + "°"; }), every: 2, xTitle: "Direction of motion (0° right, 90° up, 180° left)", base: d.blank, w: 420,
         series: [Object.assign({ name: "Gratings, " + T.sfs[b[1]] + " c/deg, " + T.speeds[b[2]] + "°/s", ys: gd }, sG), Object.assign({ name: "Dots, " + T.speeds[bd[1]] + "°/s", ys: dd }, sD)] });
       lineChart(document.getElementById("c-speed"), { label: "Speed tuning", xs: T.speeds.map(String), unit: "°/s", xTitle: "Speed (°/s, log steps)", base: d.blank, w: 320,
         series: [Object.assign({ name: "Gratings at " + T.dirs[b[0]] + "°", ys: T.speeds.map(function (_, s) { return d.g(b[0], b[1], s); }) }, sG),
           Object.assign({ name: "Dots at " + T.dirs[bd[0]] + "°", ys: T.speeds.map(function (_, s) { return d.dots(bd[0], s); }) }, sD)] });
       lineChart(document.getElementById("c-sf"), { label: "Spatial frequency tuning", xs: T.sfs.map(String), unit: " c/deg", xTitle: "Spatial frequency (cycles/deg, log steps)", base: d.blank, w: 320,
         series: [Object.assign({ name: "Gratings at " + T.dirs[b[0]] + "°, " + T.speeds[b[2]] + "°/s", ys: T.sfs.map(function (_, f) { return d.g(b[0], f, b[2]); }) }, sG)] });
-      lineChart(document.getElementById("c-con"), { label: "Contrast response", xs: T.contrasts.map(function (c) { return Math.round(c * 1000) / 10 + "%"; }), xTitle: "Michelson contrast (log steps)", base: d.blank, direct: true, w: 320,
+      lineChart(document.getElementById("c-con"), { label: "Contrast response", xs: T.contrasts.map(function (c) { return Math.round(c * 1000) / 10 + "%"; }), xTitle: "Michelson contrast (log steps)", base: d.blank, w: 320,
         series: [Object.assign({ name: "Preferred, " + T.dirs[b[0]] + "°", ys: d.pc }, sG), Object.assign({ name: "Opposite, " + ((T.dirs[b[0]] + 180) % 360) + "°", ys: d.nc }, sG, { cls: "s-null" })] });
+      legend(document.getElementById("l-dir"), [["s-grat", T.sfs[b[1]] + " c/deg, " + T.speeds[b[2]] + "°/s"], ["s-dots", T.speeds[bd[1]] + "°/s"]]);
+      legend(document.getElementById("l-con"), [["s-grat", "Preferred, " + T.dirs[b[0]] + "°"], ["s-null", "Opposite, " + (T.dirs[b[0]] + 180) % 360 + "°"]]);
       renderMap(d);
       preview(n, d);
       S.tuneData = d;
@@ -574,14 +583,16 @@
       lineChart(document.getElementById("c-img"), { label: "Drifting image direction tuning", xs: dirs.map(function (x) { return x + "°"; }), every: 4, xTitle: "Direction at " + T.speeds[bi[1]] + "°/s, its best speed", base: d.blank, w: 420,
         series: [Object.assign({ name: "Images, " + T.speeds[bi[1]] + "°/s", ys: dirs.map(function (_, i) { return u.img(di(i), bi[1]); }) }, sG)] });
       var oris = T2.oris.concat([180]), fi = T.sfs.indexOf(N.st_sf[n]);
-      lineChart(document.getElementById("c-ori"), { label: "Still grating orientation tuning", xs: oris.map(function (x) { return x + "°"; }), every: 2, xTitle: "Stripe orientation at " + N.st_sf[n] + " c/deg (0° horizontal, 90° vertical)", base: d.blank, w: 420,
+      lineChart(document.getElementById("c-ori"), { label: "Still grating orientation tuning", xs: oris.map(function (x) { return x + "°"; }), every: 2, xTitle: "Stripe orientation (0° horizontal, 90° vertical)", base: d.blank, w: 420,
         series: [Object.assign({ name: "Still, full contrast", ys: oris.map(function (_, i) { return u.st(i % 8, fi); }) }, sG)] });
       lineChart(document.getElementById("c-scon"), { label: "Still grating contrast response", xs: T.contrasts.map(function (c) { return Math.round(c * 1000) / 10 + "%"; }), xTitle: "Michelson contrast, best orientation and SF", base: d.blank, w: 420,
         series: [Object.assign({ name: "Still grating", ys: T.contrasts.map(function (_, k) { return u.scon(k); }) }, sG)] });
-      document.getElementById("c-pcon").textContent = "";
+      legend(document.getElementById("l-ori"), [["s-grat", N.st_sf[n] + " c/deg, full contrast"]]);
+      document.getElementById("c-pcon").textContent = document.getElementById("l-pcon").textContent = "";
       if (N.pl_dir[n] !== null) {
         var pd = Math.round(N.pl_dir[n] / 15) * 15 % 360;
-        lineChart(document.getElementById("c-pcon"), { label: "Plaid contrast response", xs: T.contrasts.map(function (c) { return Math.round(c * 1000) / 10 + "%"; }), xTitle: "Plaid contrast, best SF and speed", base: d.blank, direct: true, w: 420,
+        legend(document.getElementById("l-pcon"), [["s-grat", "Preferred, " + pd + "°"], ["s-null", "Opposite, " + (pd + 180) % 360 + "°"]]);
+        lineChart(document.getElementById("c-pcon"), { label: "Plaid contrast response", xs: T.contrasts.map(function (c) { return Math.round(c * 1000) / 10 + "%"; }), xTitle: "Plaid contrast, best SF and speed", base: d.blank, w: 420,
           series: [Object.assign({ name: "Preferred, " + pd + "°", ys: T.contrasts.map(function (_, k) { return u.pcon(0, k); }) }, sG),
             Object.assign({ name: "Opposite, " + (pd + 180) % 360 + "°", ys: T.contrasts.map(function (_, k) { return u.pcon(1, k); }) }, sG, { cls: "s-null" })] });
       }
@@ -670,9 +681,11 @@
     if (!quiet) render();
   }
   function render() {
-    var n = S.n;
-    if (S.mode === "five") renderFive(n);
-    else if (S.mode === "time") renderTime(n);
+    var n = S.n, flat = S.N.flat.indexOf(n) >= 0;
+    document.querySelectorAll("[data-flat]").forEach(function (e) { e.hidden = (e.dataset.flat === "show") !== flat; });
+    if (flat) clearPlayers();
+    if (S.mode === "five") { if (!flat) renderFive(n); }
+    else if (S.mode === "time") { if (!flat) renderTime(n); }
     else if (S.mode === "tune") renderTune(n);
     else renderTune(n).then(function () { return renderMei(n); });
     try { history.replaceState(null, "", "#n=" + n + "&mode=" + S.mode); } catch (e) { /* file:// */ }

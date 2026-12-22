@@ -2,14 +2,14 @@
 # version with fewer videos and without the optimal clips, which take about 80 min.
 set -e
 if [ "$1" = "--all" ]; then
-    python fetch_clips.py
+    python3 fetch_clips.py
 else
-    python fetch_clips.py "$@"
+    python3 fetch_clips.py "$@"
 fi
-python run_clips.py
-python run_tuning.py
-python run_natural.py
+python3 run_clips.py
+python3 run_tuning.py
+python3 run_natural.py
 if [ "$1" = "--all" ]; then
-    python run_mei.py
+    python3 run_mei.py
 fi
-python build_site.py
+python3 build_site.py

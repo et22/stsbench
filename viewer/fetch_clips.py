@@ -10,7 +10,7 @@ Licence and author come from Commons at download time; only CC0, public domain, 
 files are used. They are written to results/clips.csv and results/videos.csv, which the page shows
 as credits. Files that have left Commons are skipped. A run that was cut off resumes.
 
-Run: python fetch_clips.py [--videos 2000]
+Run: python3 fetch_clips.py [--videos 2000]
 """
 
 import argparse

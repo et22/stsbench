@@ -1,4 +1,4 @@
-"""Run from viewer/: python -m pytest
+"""Run from viewer/: python3 -m pytest
 
 The last test needs the checkpoint, dataset/ and a page built or unpacked into site/.
 """

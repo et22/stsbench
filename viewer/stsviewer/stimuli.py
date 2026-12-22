@@ -70,7 +70,7 @@ def plaid(direction: float, sf: float, speed: float, contrast: float, phases) ->
 
 
 def dots(direction: float, speed: float, seed: int) -> np.ndarray:
-    """100% coherent dots, half white and half black, 0.3 deg, 0.5 per square degree, wrapping."""
+    """Coherent dots, half white, half black, 4 x 4 pixels (0.4 deg), 0.5 per square degree."""
     rng = np.random.default_rng(seed)
     n = round(0.5 * CROP_DEG**2)
     xy = rng.uniform(-CROP_DEG / 2, CROP_DEG / 2, size=(n, 2))
