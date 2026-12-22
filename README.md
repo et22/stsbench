@@ -25,6 +25,7 @@ We provide code necessary to reproduce our results, and encourage others to buil
 
 ## Repo organization 
 The `encoding` and `reconstruction` directories contain the code for training and evaluating encoding and reconstruction models, and the `plotting` directory contains code for visualizing results and constructing tables. Preprocessing scripts for constructing STSBench from raw data are in `preprocessing` - these are provided for reference as the dataset is the output of these preprocessing steps. See the repo structure section below for more details. 
+The `viewer` directory contains a web page for browsing what the pretrained 3D CNN-5 model predicts for each neuron, see [viewer/README.md](viewer/README.md).
 
 ## Requirements
 
