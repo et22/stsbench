@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "scripts": {
+    "css": "tailwindcss -i site/src/input.css -o site/style.css --minify"
+  },
+  "devDependencies": {
+    "@iconify-json/hugeicons": "1.2.36",
+    "@iconify/tailwind4": "1.2.3",
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}
