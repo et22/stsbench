@@ -1,5 +1,5 @@
 # STSBench: A Large-Scale Dataset for Modeling Neuronal Activity in the Dorsal Stream
-📚 [Paper](https://openreview.net/pdf?id=IlaCGlUHvI) | 📊 [Dataset](https://www.kaggle.com/datasets/ethantrepka1/stsbench/)
+📚 [Paper](https://openreview.net/pdf?id=IlaCGlUHvI) | 📊 [Dataset](https://www.kaggle.com/datasets/ethantrepka1/stsbench/)| 🔍 [Interactive Viewer](https://research.gorislavets.com/stsbench-viewer/#n=207&mode=five)
 <p align="center">
   <img src="assets/dorsal_encoding_filters.gif" alt="Activations" width="800" />
 </p>
@@ -23,6 +23,11 @@ We present STSBench, a large-scale dataset for modeling neuronal response in the
 
 We provide code necessary to reproduce our results, and encourage others to build upon our baseline models and to use STSBench in their own work. 
 
+## Updates
+
+- **12/25/2026:** Check out the [interactive STSBench viewer](https://research.gorislavets.com/stsbench-viewer/#n=207&mode=five) to explore the predictions of our 3D CNN-5 encoding model for individual neurons in the dataset. Many thanks to @themilan1337 for creating the viewer!
+- **11/07/2025:** The version of this repo associated with the paper is available at commit [`6dd2c40`](../../tree/6dd2c40).
+  
 ## Repo organization 
 The `encoding` and `reconstruction` directories contain the code for training and evaluating encoding and reconstruction models, and the `plotting` directory contains code for visualizing results and constructing tables. Preprocessing scripts for constructing STSBench from raw data are in `preprocessing` - these are provided for reference as the dataset is the output of these preprocessing steps. See the repo structure section below for more details. 
 The `viewer` directory contains a web page for browsing what the pretrained 3D CNN-5 model predicts for each neuron, see [viewer/README.md](viewer/README.md).
